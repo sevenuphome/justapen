@@ -2,6 +2,7 @@ import type { PenNode, PathNode } from '@/types/pen'
 import { useDocumentStore } from '@/stores/document-store'
 import featherData from '@iconify-json/feather/icons.json'
 import lucideData from '@iconify-json/lucide/icons.json'
+import mdiData from '@iconify-json/mdi/icons.json'
 import {
   clamp,
   toSizeNumber,
@@ -370,6 +371,18 @@ function iconifyBodyToPathD(body: string): string | null {
     if (!d) continue
     const iconId = `feather:${name}`
     const entry = { d, style: 'stroke' as const, iconId }
+    if (!ICON_PATH_MAP[name]) ICON_PATH_MAP[name] = entry
+    const normalized = name.replace(/-/g, '')
+    if (!ICON_PATH_MAP[normalized]) ICON_PATH_MAP[normalized] = entry
+  }
+
+  // Material Design Icons — additional coverage (7000+ fill icons)
+  const mdiIcons = (mdiData as { icons: Record<string, { body: string }> }).icons
+  for (const [name, icon] of Object.entries(mdiIcons)) {
+    const d = iconifyBodyToPathD(icon.body)
+    if (!d) continue
+    const iconId = `mdi:${name}`
+    const entry = { d, style: 'fill' as const, iconId }
     if (!ICON_PATH_MAP[name]) ICON_PATH_MAP[name] = entry
     const normalized = name.replace(/-/g, '')
     if (!ICON_PATH_MAP[normalized]) ICON_PATH_MAP[normalized] = entry

@@ -1,6 +1,7 @@
 import { defineEventHandler, getQuery, setResponseHeaders } from 'h3'
 import simpleIconsData from '@iconify-json/simple-icons/icons.json'
 import lucideData from '@iconify-json/lucide/icons.json'
+import mdiData from '@iconify-json/mdi/icons.json'
 
 interface IconResult {
   d: string
@@ -18,6 +19,7 @@ type IconifySet = {
 
 const simpleIcons = simpleIconsData as unknown as IconifySet
 const lucideIcons = lucideData as unknown as IconifySet
+const mdiIcons = mdiData as unknown as IconifySet
 
 // In-memory cache: normalized name → result (null = confirmed miss)
 const iconCache = new Map<string, IconResult | null>()
@@ -136,6 +138,12 @@ function resolveIcon(name: string): IconResult | null {
   // 2. Try Lucide (UI icons)
   for (const n of candidates) {
     const result = lookupLocal(lucideIcons, 'lucide', n)
+    if (result) return result
+  }
+
+  // 3. Try Material Design Icons
+  for (const n of candidates) {
+    const result = lookupLocal(mdiIcons, 'mdi', n)
     if (result) return result
   }
 
